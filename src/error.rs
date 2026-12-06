@@ -34,6 +34,14 @@ pub enum DecryptionError {
     #[error(transparent)]
     Base64Decoding(#[from] base64::DecodeError),
 
+    /// This error occurs when the decoded nonce is not the expected length (24 bytes).
+    #[error("The nonce has an invalid length. It must be 24 bytes.")]
+    InvalidNonceLength,
+
+    /// This error occurs when the decoded auth tag is not the expected length (16 bytes).
+    #[error("The auth tag has an invalid length. It must be 16 bytes.")]
+    InvalidTagLength,
+
     /// This error occurs when there's an issue with the provided configuration.
     #[error(transparent)]
     Config(#[from] ConfigError),
