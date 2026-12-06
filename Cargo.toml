@@ -27,13 +27,10 @@ diesel = ["dep:diesel"]
 # Also implements them for the `Jsonb` SQL type. Diesel only defines `Jsonb` alongside its PostgreSQL
 # backend types, so this enables `diesel/postgres_backend` (types only, no `libpq` linking).
 diesel-jsonb = ["diesel", "diesel/postgres_backend"]
-# Enable Diesel's backends. Not required by the integration itself (enabling the backend on your own
-# `diesel` dependency is enough); used to run this crate's integration tests.
-diesel-mysql = ["diesel", "diesel/mysql"]
-diesel-postgres = ["diesel", "diesel/postgres"]
-diesel-sqlite = ["diesel", "diesel/sqlite"]
 
 [dev-dependencies]
+# Backends for the Diesel integration tests, which run with the `diesel` feature.
+diesel = { version = "2.1.5", features = ["mysql", "postgres", "sqlite"] }
 criterion = { version = "0.5.1", features = ["html_reports"] }
 dotenvy = "0.15.7"
 hex = "0.4.3"

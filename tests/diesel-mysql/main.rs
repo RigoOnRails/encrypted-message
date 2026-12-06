@@ -1,4 +1,4 @@
-#![cfg(all(feature = "diesel", feature = "diesel-mysql"))]
+#![cfg(feature = "diesel")]
 
 mod schema;
 

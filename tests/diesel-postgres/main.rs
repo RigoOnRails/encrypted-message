@@ -1,4 +1,5 @@
-#![cfg(all(feature = "diesel-postgres", feature = "diesel-jsonb"))]
+// Also covers `Jsonb` columns, which need the `diesel-jsonb` feature.
+#![cfg(feature = "diesel-jsonb")]
 
 mod schema;
 
