@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `DecryptionError::InvalidNonceLength` & `DecryptionError::InvalidTagLength`, returned when a stored nonce or tag is valid base64 but the wrong length.
+
+### Fixed
+- Decrypting a message whose nonce or tag had the wrong length panicked instead of returning an error.
+- Decrypting with a configuration that provides no keys now returns `ConfigError::NoKeysProvided` instead of `DecryptionError::Decryption`.
+
 ### Changed
 - Changed the cipher to XChaCha20Poly1305, which uses a 192-bit nonce compared to AES-GCM's 96-bit nonces. This drastically reduces the concern about using random byte sequences for nonce generation. The likelyhood of a collision is considered negligible by most cryptography experts.
 
