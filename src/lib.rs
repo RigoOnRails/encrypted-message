@@ -253,20 +253,37 @@ impl<P: Debug + DeserializeOwned + Serialize, C: Config> EncryptedMessage<P, C> 
     /// # Errors
     ///
     /// - Returns a [`DecryptionError::Base64Decoding`] error if the base64-decoding of the payload, nonce, or tag fails.
+    /// - Returns a [`DecryptionError::InvalidNonceLength`] error if the decoded nonce is not 24 bytes.
+    /// - Returns a [`DecryptionError::InvalidTagLength`] error if the decoded tag is not 16 bytes.
+    /// - Returns a [`DecryptionError::Config`] error if the configuration provides no keys, or a key is invalid.
     /// - Returns a [`DecryptionError::Decryption`] error if the payload cannot be decrypted with any of the available keys.
     /// - Returns a [`DecryptionError::Deserialization`] error if the payload cannot be deserialized into the expected type.
     ///   See [`serde_json::from_slice`] for more information.
     pub fn decrypt_with_config(&self, config: &C) -> Result<P, DecryptionError> {
-        let nonce = base64::decode(&self.headers.nonce)?;
-        let tag = base64::decode(&self.headers.tag)?;
+        let nonce: [u8; 24] = {
+            base64::decode(&self.headers.nonce)?
+                .try_into()
+                .map_err(|_| DecryptionError::InvalidNonceLength)?
+        };
+        let tag: [u8; 16] = {
+            base64::decode(&self.headers.tag)?
+                .try_into()
+                .map_err(|_| DecryptionError::InvalidTagLength)?
+        };
+        let payload = Zeroizing::new(base64::decode(&self.payload)?);
 
-        for key in config.keys() {
+        let keys = config.keys();
+        if keys.is_empty() {
+            return Err(ConfigError::NoKeysProvided.into());
+        }
+
+        for key in keys {
             let cipher =
                 XChaCha20Poly1305::new_from_slice(key.expose_secret()).map_err(|_| ConfigError::InvalidKeyLength)?;
 
-            let mut buffer = Zeroizing::new(base64::decode(&self.payload)?);
+            let mut buffer = payload.clone();
             if cipher
-                .decrypt_in_place_detached(nonce.as_slice().into(), b"", &mut buffer, tag.as_slice().into())
+                .decrypt_in_place_detached(&nonce.into(), b"", &mut buffer, &tag.into())
                 .is_err()
             {
                 continue;
@@ -299,7 +316,7 @@ mod tests {
 
     use serde_json::json;
 
-    use crate::testing::{TestConfigDeterministic, TestConfigRandomized};
+    use crate::testing::{TestConfigDeterministic, TestConfigEmpty, TestConfigRandomized};
 
     mod encrypt {
         use super::*;
@@ -382,6 +399,54 @@ mod tests {
             assert!(matches!(
                 message.decrypt().unwrap_err(),
                 DecryptionError::Base64Decoding(_)
+            ));
+        }
+
+        #[test]
+        fn test_invalid_header_lengths() {
+            fn generate() -> EncryptedMessage<String, TestConfigDeterministic> {
+                EncryptedMessage::encrypt("hi :)".to_string()).unwrap()
+            }
+
+            // Valid base64, but too short & too long for a 24-byte nonce.
+            for nonce in ["AAAA", "", "1WOXnWc3iX5iA3wdqMmcSeGEE365QXK0AAAA"] {
+                let mut message = generate();
+                message.headers.nonce = nonce.to_string();
+
+                assert!(matches!(
+                    message.decrypt().unwrap_err(),
+                    DecryptionError::InvalidNonceLength
+                ));
+            }
+
+            // Valid base64, but too short & too long for a 16-byte tag.
+            for tag in ["AAAA", "", "uXQhmffPV/1D7qG8stw6vAAA"] {
+                let mut message = generate();
+                message.headers.tag = tag.to_string();
+
+                assert!(matches!(
+                    message.decrypt().unwrap_err(),
+                    DecryptionError::InvalidTagLength
+                ));
+            }
+        }
+
+        #[test]
+        fn test_no_keys_provided() {
+            let message = EncryptedMessage {
+                payload: "48lwH3W0sEJjjC3z4S8qyNVpdf6jN0sF".to_string(),
+                headers: EncryptedMessageHeaders {
+                    nonce: "1WOXnWc3iX5iA3wdqMmcSeGEE365QXK0".to_string(),
+                    tag: "uXQhmffPV/1D7qG8stw6vA==".to_string(),
+                },
+                payload_type: PhantomData::<String>,
+                config: PhantomData::<TestConfigEmpty>,
+                json_cache: Default::default(),
+            };
+
+            assert!(matches!(
+                message.decrypt().unwrap_err(),
+                DecryptionError::Config(ConfigError::NoKeysProvided)
             ));
         }
 
