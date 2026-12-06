@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Diesel: support for `Text` (and `VarChar`) columns, which also makes SQLite usable through Diesel. Messages are stored as JSON strings.
+
 ### Changed
+- Diesel: `FromSql` & `ToSql` are now implemented generically for any backend that supports the column's SQL type, so only the `diesel` feature is required. The `diesel-mysql` & `diesel-sqlite` features just enable the matching Diesel backend, and `diesel-postgres` is only needed for `Jsonb` columns. Each feature now also enables `diesel`.
 - Changed the cipher to XChaCha20Poly1305, which uses a 192-bit nonce compared to AES-GCM's 96-bit nonces. This drastically reduces the concern about using random byte sequences for nonce generation. The likelyhood of a collision is considered negligible by most cryptography experts.
 
 ## [0.3.0] - 2024-04-28
