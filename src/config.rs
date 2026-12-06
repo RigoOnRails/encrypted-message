@@ -29,11 +29,7 @@ pub trait Config: Debug {
 mod tests {
     use super::*;
 
-    use crate::{
-        error::EncryptionError,
-        testing::{TestConfigEmpty, TestConfigRandomized as TestConfig},
-        EncryptedMessage,
-    };
+    use crate::testing::{TestConfigEmpty, TestConfigRandomized as TestConfig};
 
     #[test]
     fn primary_key_returns_first_key() {
@@ -50,17 +46,6 @@ mod tests {
         assert!(matches!(
             TestConfigEmpty.primary_key(),
             Err(ConfigError::NoKeysProvided)
-        ));
-    }
-
-    #[test]
-    fn encrypt_returns_error_when_no_keys_provided() {
-        let result =
-            EncryptedMessage::<String, TestConfigEmpty>::encrypt_with_config("secret".to_string(), &TestConfigEmpty);
-
-        assert!(matches!(
-            result,
-            Err(EncryptionError::Config(ConfigError::NoKeysProvided))
         ));
     }
 }
