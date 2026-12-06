@@ -108,3 +108,23 @@ fn invalid_text_fails_to_load() {
     let result: QueryResult<User> = schema::users::table.first(&mut connection);
     assert!(result.is_err());
 }
+
+#[test]
+fn same_message_can_be_written_repeatedly() {
+    let mut connection = establish_connection();
+    let message = EncryptedMessage::<String, EncryptionConfig>::encrypt("Very secret.".to_string()).unwrap();
+
+    // The second write reuses the JSON cached on the message by the first.
+    for _ in 0..2 {
+        diesel::insert_into(schema::users::table)
+            .values(schema::users::text.eq(&message))
+            .execute(&mut connection)
+            .unwrap();
+    }
+
+    let users: Vec<User> = schema::users::table.load(&mut connection).unwrap();
+    assert_eq!(users.len(), 2);
+    for user in users {
+        assert_eq!(user.text.unwrap().decrypt().unwrap(), "Very secret.");
+    }
+}
