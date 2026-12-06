@@ -254,12 +254,16 @@ impl<P: Debug + DeserializeOwned + Serialize, C: Config> EncryptedMessage<P, C> 
     /// - Returns a [`DecryptionError::Deserialization`] error if the payload cannot be deserialized into the expected type.
     ///   See [`serde_json::from_slice`] for more information.
     pub fn decrypt_with_config(&self, config: &C) -> Result<P, DecryptionError> {
-        let nonce: [u8; 24] = base64::decode(&self.headers.nonce)?
-            .try_into()
-            .map_err(|_| DecryptionError::InvalidNonceLength)?;
-        let tag: [u8; 16] = base64::decode(&self.headers.tag)?
-            .try_into()
-            .map_err(|_| DecryptionError::InvalidTagLength)?;
+        let nonce: [u8; 24] = {
+            base64::decode(&self.headers.nonce)?
+                .try_into()
+                .map_err(|_| DecryptionError::InvalidNonceLength)?
+        };
+        let tag: [u8; 16] = {
+            base64::decode(&self.headers.tag)?
+                .try_into()
+                .map_err(|_| DecryptionError::InvalidTagLength)?
+        };
         let payload = Zeroizing::new(base64::decode(&self.payload)?);
 
         let keys = config.keys();
@@ -401,6 +405,7 @@ mod tests {
             for nonce in ["AAAA", "", "1WOXnWc3iX5iA3wdqMmcSeGEE365QXK0AAAA"] {
                 let mut message = generate();
                 message.headers.nonce = nonce.to_string();
+
                 assert!(matches!(
                     message.decrypt().unwrap_err(),
                     DecryptionError::InvalidNonceLength
@@ -411,6 +416,7 @@ mod tests {
             for tag in ["AAAA", "", "uXQhmffPV/1D7qG8stw6vAAA"] {
                 let mut message = generate();
                 message.headers.tag = tag.to_string();
+
                 assert!(matches!(
                     message.decrypt().unwrap_err(),
                     DecryptionError::InvalidTagLength
