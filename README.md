@@ -21,7 +21,7 @@ Enable the `diesel` feature. The implementations are backend-agnostic, so they w
 
 - [`Text`][diesel-text] (including `VarChar`): MySQL, PostgreSQL & SQLite. The message is stored as a JSON string.
 - [`Json`][diesel-json]: MySQL & PostgreSQL.
-- [`Jsonb`][diesel-jsonb]: PostgreSQL. Also requires the `diesel-postgres` feature.
+- [`Jsonb`][diesel-jsonb]: PostgreSQL. Also requires the `diesel-jsonb` feature.
 
 ```toml
 [dependencies]

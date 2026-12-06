@@ -182,7 +182,7 @@ use crate::utilities::base64;
 #[cfg_attr(feature = "diesel", derive(diesel::AsExpression, diesel::FromSqlRow))]
 #[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Json))]
 #[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Text))]
-#[cfg_attr(all(feature = "diesel", feature = "diesel-postgres"), diesel(sql_type = diesel::sql_types::Jsonb))]
+#[cfg_attr(feature = "diesel-jsonb", diesel(sql_type = diesel::sql_types::Jsonb))]
 pub struct EncryptedMessage<P: Debug + DeserializeOwned + Serialize, C: Config> {
     /// The base64-encoded & encrypted payload.
     #[serde(rename = "p")]

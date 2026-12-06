@@ -24,11 +24,13 @@ zeroize = "1.8.1"
 [features]
 # Implements Diesel's `FromSql` & `ToSql` for the `Text` & `Json` SQL types on any backend.
 diesel = ["dep:diesel"]
-# Also implements them for PostgreSQL's `Jsonb` SQL type.
-diesel-postgres = ["diesel", "diesel/postgres"]
-# Enable Diesel's MySQL & SQLite backends. Not required by the integration itself (enabling the
-# backend on your own `diesel` dependency is enough); used to run this crate's integration tests.
+# Also implements them for the `Jsonb` SQL type. Diesel only defines `Jsonb` alongside its PostgreSQL
+# backend types, so this enables `diesel/postgres_backend` (types only, no `libpq` linking).
+diesel-jsonb = ["diesel", "diesel/postgres_backend"]
+# Enable Diesel's backends. Not required by the integration itself (enabling the backend on your own
+# `diesel` dependency is enough); used to run this crate's integration tests.
 diesel-mysql = ["diesel", "diesel/mysql"]
+diesel-postgres = ["diesel", "diesel/postgres"]
 diesel-sqlite = ["diesel", "diesel/sqlite"]
 
 [dev-dependencies]

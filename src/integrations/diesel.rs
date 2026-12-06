@@ -1,7 +1,7 @@
 //! Backend-agnostic Diesel integration.
 //!
 //! `FromSql` & `ToSql` are implemented for any backend that can read & write the underlying
-//! SQL type (`Text`, `Json` &, with the `diesel-postgres` feature, `Jsonb`), so enabling the
+//! SQL type (`Text`, `Json` &, with the `diesel-jsonb` feature, `Jsonb`), so enabling the
 //! `diesel` feature is all that's required, regardless of the database in use.
 
 use std::{fmt::Debug, sync::OnceLock};
@@ -101,7 +101,7 @@ macro_rules! impl_json_sql_type {
 
 impl_json_sql_type!(sql_types::Json);
 
-#[cfg(feature = "diesel-postgres")]
+#[cfg(feature = "diesel-jsonb")]
 impl_json_sql_type!(sql_types::Jsonb);
 
 #[cfg(test)]

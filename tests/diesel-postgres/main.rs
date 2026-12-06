@@ -1,4 +1,4 @@
-#![cfg(all(feature = "diesel", feature = "diesel-postgres"))]
+#![cfg(all(feature = "diesel-postgres", feature = "diesel-jsonb"))]
 
 mod schema;
 
