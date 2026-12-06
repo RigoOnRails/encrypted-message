@@ -29,7 +29,7 @@ pub trait Config: Debug {
 mod tests {
     use super::*;
 
-    use crate::testing::TestConfigRandomized as TestConfig;
+    use crate::testing::{TestConfigEmpty, TestConfigRandomized as TestConfig};
 
     #[test]
     fn primary_key_returns_first_key() {
@@ -39,5 +39,13 @@ mod tests {
             config.primary_key().unwrap().expose_secret(),
             config.keys()[0].expose_secret()
         );
+    }
+
+    #[test]
+    fn primary_key_returns_error_when_no_keys_provided() {
+        assert!(matches!(
+            TestConfigEmpty.primary_key(),
+            Err(ConfigError::NoKeysProvided)
+        ));
     }
 }
