@@ -28,3 +28,13 @@ impl Config for TestConfigRandomized {
         ]
     }
 }
+
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct TestConfigEmpty;
+impl Config for TestConfigEmpty {
+    type Strategy = Randomized;
+
+    fn keys(&self) -> Vec<Secret<[u8; 32]>> {
+        vec![]
+    }
+}

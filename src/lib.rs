@@ -310,7 +310,7 @@ mod tests {
 
     use serde_json::json;
 
-    use crate::testing::{TestConfigDeterministic, TestConfigRandomized};
+    use crate::testing::{TestConfigDeterministic, TestConfigEmpty, TestConfigRandomized};
 
     mod encrypt {
         use super::*;
@@ -426,16 +426,6 @@ mod tests {
 
         #[test]
         fn test_no_keys_provided() {
-            #[derive(Debug)]
-            struct EmptyConfig;
-            impl Config for EmptyConfig {
-                type Strategy = crate::strategy::Randomized;
-
-                fn keys(&self) -> Vec<crate::config::Secret<[u8; 32]>> {
-                    vec![]
-                }
-            }
-
             let message = EncryptedMessage {
                 payload: "48lwH3W0sEJjjC3z4S8qyNVpdf6jN0sF".to_string(),
                 headers: EncryptedMessageHeaders {
@@ -443,11 +433,11 @@ mod tests {
                     tag: "uXQhmffPV/1D7qG8stw6vA==".to_string(),
                 },
                 payload_type: PhantomData::<String>,
-                config: PhantomData::<EmptyConfig>,
+                config: PhantomData::<TestConfigEmpty>,
             };
 
             assert!(matches!(
-                message.decrypt_with_config(&EmptyConfig).unwrap_err(),
+                message.decrypt().unwrap_err(),
                 DecryptionError::Config(ConfigError::NoKeysProvided)
             ));
         }
