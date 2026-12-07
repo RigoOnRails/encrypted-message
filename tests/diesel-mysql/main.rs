@@ -4,9 +4,9 @@ mod schema;
 
 use diesel::prelude::*;
 use encrypted_message::{
-    config::{Config, Secret},
-    strategy::Randomized,
     EncryptedMessage,
+    config::{Config, SecretBox},
+    strategy::Randomized,
 };
 
 #[derive(Debug, Default)]
@@ -14,8 +14,8 @@ struct EncryptionConfig;
 impl Config for EncryptionConfig {
     type Strategy = Randomized;
 
-    fn keys(&self) -> Vec<Secret<[u8; 32]>> {
-        vec![(*b"uuOxfpWgRgIEo3dIrdo0hnHJHF1hntvW").into()]
+    fn keys(&self) -> Vec<SecretBox<[u8; 32]>> {
+        vec![Box::new(*b"uuOxfpWgRgIEo3dIrdo0hnHJHF1hntvW").into()]
     }
 }
 

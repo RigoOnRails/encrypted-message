@@ -9,7 +9,7 @@ services:
     volumes:
       - mysql:/var/lib/mysql
     healthcheck:
-      test: mysqladmin ping --silent
+      test: mysqladmin ping -h 127.0.0.1 --silent
       interval: 5s
       timeout: 5s
       retries: 20
@@ -24,7 +24,7 @@ services:
     volumes:
       - postgres:/var/lib/postgresql
     healthcheck:
-      test: pg_isready -U root -d test
+      test: pg_isready -h 127.0.0.1 -U root -d test
       interval: 5s
       timeout: 5s
       retries: 20

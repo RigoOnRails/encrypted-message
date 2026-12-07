@@ -1,9 +1,9 @@
 use std::fmt::Debug;
 
 use diesel::{backend::Backend, deserialize::FromSql, serialize::ToSql, sql_types};
-use serde::{de::DeserializeOwned, Serialize};
+use serde::{Serialize, de::DeserializeOwned};
 
-use crate::{config::Config, EncryptedMessage};
+use crate::{EncryptedMessage, config::Config};
 
 macro_rules! impl_from_and_to_sql {
     ($sql_type:ty, $backend:ty) => {

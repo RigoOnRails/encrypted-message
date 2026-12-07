@@ -1,5 +1,5 @@
 name: Lint & run tests
-on: [push, pull_request]
+on: pull_request
 env:
   RUSTFLAGS: -D warnings
 jobs:
@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Check formatting
         run: cargo fmt --all --check
@@ -16,6 +16,19 @@ jobs:
 
       - name: Run Clippy
         run: cargo clippy --all-targets --all-features
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Install the minimum supported Rust version
+        run: rustup toolchain install 1.88 --profile minimal
+
+      - uses: swatinem/rust-cache@v2
+
+      - name: Check the crate builds with the minimum supported Rust version
+        run: cargo +1.88 check --all-features
   test:
     runs-on: ubuntu-latest
     env:
@@ -23,7 +36,7 @@ jobs:
       POSTGRES_DATABASE_URL: postgres://root:root@127.0.0.1/test
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - uses: swatinem/rust-cache@v2
 

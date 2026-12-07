@@ -1,4 +1,4 @@
-use base64::{engine::general_purpose, DecodeError, Engine};
+use base64::{DecodeError, Engine as _, engine::general_purpose};
 
 pub fn encode<T: AsRef<[u8]>>(input: T) -> String {
     general_purpose::STANDARD.encode(input)
