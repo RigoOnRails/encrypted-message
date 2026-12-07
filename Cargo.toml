@@ -4,7 +4,8 @@ description = "Safely encrypt & store serializable data using XChaCha20Poly1305.
 keywords = ["encryption", "xchacha20poly1305", "diesel"]
 categories = ["cryptography"]
 version = "0.3.0"
-edition = "2021"
+edition = "2024"
+rust-version = "1.88"
 license = "MIT"
 repository = "https://github.com/RigoOnRails/encrypted-message"
 

@@ -1,10 +1,10 @@
 use std::hint::black_box;
 
-use criterion::{criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, criterion_group, criterion_main};
 use encrypted_message::{
+    EncryptedMessage,
     config::{Config, SecretBox},
     strategy::{Deterministic, Randomized},
-    EncryptedMessage,
 };
 use rand::distr::{Alphanumeric, SampleString};
 

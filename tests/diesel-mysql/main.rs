@@ -4,9 +4,9 @@ mod schema;
 
 use diesel::prelude::*;
 use encrypted_message::{
+    EncryptedMessage,
     config::{Config, SecretBox},
     strategy::Randomized,
-    EncryptedMessage,
 };
 
 #[derive(Debug, Default)]

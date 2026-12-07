@@ -1,9 +1,9 @@
 //! This example demonstrates how to use `encrypted-message` to encrypt & decrypt a payload.
 
 use encrypted_message::{
+    EncryptedMessage,
     config::{Config, ExposeSecret, SecretBox, SecretString},
     strategy::Randomized,
-    EncryptedMessage,
 };
 
 /// NOTE: Never hardcode your keys like this, obviously.

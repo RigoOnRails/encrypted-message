@@ -16,6 +16,19 @@ jobs:
 
       - name: Run Clippy
         run: cargo clippy --all-targets --all-features
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Install the minimum supported Rust version
+        run: rustup toolchain install 1.88 --profile minimal
+
+      - uses: swatinem/rust-cache@v2
+
+      - name: Check the crate builds with the minimum supported Rust version
+        run: cargo +1.88 check --all-features
   test:
     runs-on: ubuntu-latest
     env:
