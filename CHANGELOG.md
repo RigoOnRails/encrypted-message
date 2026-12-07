@@ -8,14 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Diesel: support for `Text` (and `VarChar`) columns, which also makes SQLite usable through Diesel. Messages are stored as JSON strings.
 - `DecryptionError::InvalidNonceLength` & `DecryptionError::InvalidTagLength`, returned when a stored nonce or tag is valid base64 but the wrong length.
+
+### Changed
+- Diesel: `FromSql` & `ToSql` are now implemented generically for any backend that supports the column's SQL type, so only the `diesel` feature is required. `Jsonb` support moved to the new `diesel-jsonb` feature. The `diesel-mysql` & `diesel-postgres` features were removed.
+- Changed the cipher to XChaCha20Poly1305, which uses a 192-bit nonce compared to AES-GCM's 96-bit nonces. This drastically reduces the concern about using random byte sequences for nonce generation. The likelyhood of a collision is considered negligible by most cryptography experts.
 
 ### Fixed
 - Decrypting a message whose nonce or tag had the wrong length panicked instead of returning an error.
 - Decrypting with a configuration that provides no keys now returns `ConfigError::NoKeysProvided` instead of `DecryptionError::Decryption`.
-
-### Changed
-- Changed the cipher to XChaCha20Poly1305, which uses a 192-bit nonce compared to AES-GCM's 96-bit nonces. This drastically reduces the concern about using random byte sequences for nonce generation. The likelyhood of a collision is considered negligible by most cryptography experts.
 
 ## [0.3.0] - 2024-04-28
 

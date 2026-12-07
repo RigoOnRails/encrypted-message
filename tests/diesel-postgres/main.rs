@@ -1,4 +1,5 @@
-#![cfg(all(feature = "diesel", feature = "diesel-postgres"))]
+// Also covers `Jsonb` columns, which need the `diesel-jsonb` feature.
+#![cfg(feature = "diesel-jsonb")]
 
 mod schema;
 
@@ -27,6 +28,7 @@ struct User {
     id: i32,
     json: Option<EncryptedMessage<String, EncryptionConfig>>,
     jsonb: Option<EncryptedMessage<String, EncryptionConfig>>,
+    text: Option<EncryptedMessage<String, EncryptionConfig>>,
 }
 
 #[derive(Insertable)]
@@ -35,6 +37,7 @@ struct User {
 struct UserInsertable {
     json: Option<EncryptedMessage<String, EncryptionConfig>>,
     jsonb: Option<EncryptedMessage<String, EncryptionConfig>>,
+    text: Option<EncryptedMessage<String, EncryptionConfig>>,
 }
 
 #[derive(AsChangeset)]
@@ -43,6 +46,7 @@ struct UserInsertable {
 struct UserChangeset {
     json: Option<Option<EncryptedMessage<String, EncryptionConfig>>>,
     jsonb: Option<Option<EncryptedMessage<String, EncryptionConfig>>>,
+    text: Option<Option<EncryptedMessage<String, EncryptionConfig>>>,
 }
 
 #[test]
@@ -58,6 +62,7 @@ fn encrypted_message_works() {
         .values(UserInsertable {
             json: Some(EncryptedMessage::encrypt("Very secret.".to_string()).unwrap()),
             jsonb: Some(EncryptedMessage::encrypt("Very secret, also binary.".to_string()).unwrap()),
+            text: Some(EncryptedMessage::encrypt("Very secret, as text.".to_string()).unwrap()),
         })
         .get_result(&mut connection)
         .unwrap();
@@ -68,4 +73,5 @@ fn encrypted_message_works() {
         user.jsonb.as_ref().unwrap().decrypt().unwrap(),
         "Very secret, also binary."
     );
+    assert_eq!(user.text.as_ref().unwrap().decrypt().unwrap(), "Very secret, as text.");
 }

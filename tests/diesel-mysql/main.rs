@@ -1,4 +1,4 @@
-#![cfg(all(feature = "diesel", feature = "diesel-mysql"))]
+#![cfg(feature = "diesel")]
 
 mod schema;
 
@@ -26,6 +26,7 @@ struct User {
     #[allow(dead_code)]
     id: String,
     json: Option<EncryptedMessage<String, EncryptionConfig>>,
+    text: Option<EncryptedMessage<String, EncryptionConfig>>,
 }
 
 #[derive(Insertable)]
@@ -34,6 +35,7 @@ struct User {
 struct UserInsertable {
     id: String,
     json: Option<EncryptedMessage<String, EncryptionConfig>>,
+    text: Option<EncryptedMessage<String, EncryptionConfig>>,
 }
 
 #[derive(AsChangeset)]
@@ -41,6 +43,7 @@ struct UserInsertable {
 #[diesel(check_for_backend(diesel::mysql::Mysql))]
 struct UserChangeset {
     json: Option<Option<EncryptedMessage<String, EncryptionConfig>>>,
+    text: Option<Option<EncryptedMessage<String, EncryptionConfig>>>,
 }
 
 #[test]
@@ -57,6 +60,7 @@ fn encrypted_message_works() {
         .values(UserInsertable {
             id: id.clone(),
             json: Some(EncryptedMessage::encrypt("Very secret.".to_string()).unwrap()),
+            text: Some(EncryptedMessage::encrypt("Very secret, as text.".to_string()).unwrap()),
         })
         .execute(&mut connection)
         .unwrap();
@@ -66,4 +70,5 @@ fn encrypted_message_works() {
 
     // Decrypt the user's secrets.
     assert_eq!(user.json.as_ref().unwrap().decrypt().unwrap(), "Very secret.");
+    assert_eq!(user.text.as_ref().unwrap().decrypt().unwrap(), "Very secret, as text.");
 }

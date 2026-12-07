@@ -181,7 +181,8 @@ use crate::utilities::base64;
 #[derive(Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[cfg_attr(feature = "diesel", derive(diesel::AsExpression, diesel::FromSqlRow))]
 #[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Json))]
-#[cfg_attr(all(feature = "diesel", feature = "diesel-postgres"), diesel(sql_type = diesel::sql_types::Jsonb))]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Text))]
+#[cfg_attr(feature = "diesel-jsonb", diesel(sql_type = diesel::sql_types::Jsonb))]
 pub struct EncryptedMessage<P: Debug + DeserializeOwned + Serialize, C: Config> {
     /// The base64-encoded & encrypted payload.
     #[serde(rename = "p")]
@@ -198,6 +199,10 @@ pub struct EncryptedMessage<P: Debug + DeserializeOwned + Serialize, C: Config> 
     /// The configuration for the encrypted message.
     #[serde(skip)]
     config: PhantomData<C>,
+
+    /// The message serialized as JSON, cached for database integrations.
+    #[serde(skip)]
+    json_cache: integrations::JsonCache,
 }
 
 #[derive(Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -239,6 +244,7 @@ impl<P: Debug + DeserializeOwned + Serialize, C: Config> EncryptedMessage<P, C> 
             },
             payload_type: PhantomData,
             config: PhantomData,
+            json_cache: Default::default(),
         })
     }
 
@@ -328,6 +334,7 @@ mod tests {
                     },
                     payload_type: PhantomData,
                     config: PhantomData,
+                    json_cache: Default::default(),
                 },
             );
         }
@@ -434,6 +441,7 @@ mod tests {
                 },
                 payload_type: PhantomData::<String>,
                 config: PhantomData::<TestConfigEmpty>,
+                json_cache: Default::default(),
             };
 
             assert!(matches!(
@@ -453,6 +461,7 @@ mod tests {
                 },
                 payload_type: PhantomData::<String>,
                 config: PhantomData::<TestConfigDeterministic>,
+                json_cache: Default::default(),
             };
 
             assert!(matches!(message.decrypt().unwrap_err(), DecryptionError::Decryption));
@@ -468,6 +477,7 @@ mod tests {
                 headers: message.headers,
                 payload_type: PhantomData::<u8>,
                 config: message.config,
+                json_cache: Default::default(),
             };
 
             assert!(matches!(
@@ -488,6 +498,7 @@ mod tests {
             },
             payload_type: PhantomData::<String>,
             config: PhantomData::<TestConfigDeterministic>,
+            json_cache: Default::default(),
         };
 
         // Ensure that if encrypting the same value, it'll be different since it'll use the new primary key.
@@ -563,6 +574,7 @@ mod tests {
             },
             payload_type: PhantomData::<String>,
             config: PhantomData::<TestConfigRandomized>,
+            json_cache: Default::default(),
         };
 
         // To JSON.

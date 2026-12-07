@@ -22,11 +22,15 @@ thiserror = "1.0.58"
 zeroize = "1.8.1"
 
 [features]
+# Implements Diesel's `FromSql` & `ToSql` for the `Text` & `Json` SQL types on any backend.
 diesel = ["dep:diesel"]
-diesel-mysql = ["diesel/mysql"]
-diesel-postgres = ["diesel/postgres"]
+# Also implements them for the `Jsonb` SQL type. Diesel only defines `Jsonb` alongside its PostgreSQL
+# backend types, so this enables `diesel/postgres_backend` (types only, no `libpq` linking).
+diesel-jsonb = ["diesel", "diesel/postgres_backend"]
 
 [dev-dependencies]
+# Backends for the Diesel integration tests, which run with the `diesel` feature.
+diesel = { version = "2.1.5", features = ["mysql", "postgres", "sqlite"] }
 criterion = { version = "0.5.1", features = ["html_reports"] }
 dotenvy = "0.15.7"
 hex = "0.4.3"

@@ -17,12 +17,15 @@ encrypted-message = "0.3.0"
 
 `EncryptedMessage` implements [`FromSql`](https://docs.diesel.rs/2.1.x/diesel/deserialize/trait.FromSql.html) & [`ToSql`](https://docs.diesel.rs/2.1.x/diesel/serialize/trait.ToSql.html), allowing you to use `EncryptedMessage` as a field type in your models.
 
-- **MySQL**: Enable the `diesel` & `diesel-mysql` features. Supports the [`Json`][diesel-json] type.
-- **PostgreSQL**: Enable the `diesel` & `diesel-postgres` features. Supports the [`Json`][diesel-json] & [`Jsonb`][diesel-jsonb] types.
+Enable the `diesel` feature. The implementations are backend-agnostic, so they work with any Diesel backend that supports the column's SQL type:
+
+- [`Text`][diesel-text] (including `VarChar`): MySQL, PostgreSQL & SQLite. The message is stored as a JSON string.
+- [`Json`][diesel-json]: MySQL & PostgreSQL.
+- [`Jsonb`][diesel-jsonb]: PostgreSQL. Also requires the `diesel-jsonb` feature.
 
 ```toml
 [dependencies]
-encrypted-message = { version = "0.3.0", features = ["diesel", "diesel-<mysql|postgres>"] }
+encrypted-message = { version = "0.3.0", features = ["diesel"] }
 ```
 
 ## Examples
@@ -39,6 +42,7 @@ Keys are handled safely using the [`secrecy`](https://crates.io/crates/secrecy) 
 which internally uses the [`zeroize`](https://crates.io/crates/zeroize) crate (also from [Rust Crypto][rust-crypto])
 to zero-out the keys in memory when no longer used.
 
+[diesel-text]: https://docs.diesel.rs/2.1.x/diesel/sql_types/struct.Text.html
 [diesel-json]: https://docs.diesel.rs/2.1.x/diesel/sql_types/struct.Json.html
 [diesel-jsonb]: https://docs.diesel.rs/2.1.x/diesel/sql_types/struct.Jsonb.html
 
