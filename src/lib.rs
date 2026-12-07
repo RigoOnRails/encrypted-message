@@ -222,8 +222,9 @@ impl<P: Debug + DeserializeOwned + Serialize, C: Config> EncryptedMessage<P, C> 
 
         let key = config.primary_key()?;
         let nonce = C::Strategy::generate_nonce(&payload, key.expose_secret())?;
+        let encryption_key = C::Strategy::encryption_key(key.expose_secret());
         let cipher =
-            XChaCha20Poly1305::new_from_slice(key.expose_secret()).map_err(|_| ConfigError::InvalidKeyLength)?;
+            XChaCha20Poly1305::new_from_slice(encryption_key.as_ref()).map_err(|_| ConfigError::InvalidKeyLength)?;
 
         let mut buffer = payload;
         let tag = cipher
@@ -271,8 +272,9 @@ impl<P: Debug + DeserializeOwned + Serialize, C: Config> EncryptedMessage<P, C> 
         }
 
         for key in keys {
-            let cipher =
-                XChaCha20Poly1305::new_from_slice(key.expose_secret()).map_err(|_| ConfigError::InvalidKeyLength)?;
+            let encryption_key = C::Strategy::encryption_key(key.expose_secret());
+            let cipher = XChaCha20Poly1305::new_from_slice(encryption_key.as_ref())
+                .map_err(|_| ConfigError::InvalidKeyLength)?;
 
             let mut buffer = payload.clone();
             if cipher
@@ -320,10 +322,10 @@ mod tests {
                 EncryptedMessage::<String, TestConfigDeterministic>::encrypt("rigo does pretty codes".to_string())
                     .unwrap(),
                 EncryptedMessage {
-                    payload: "48lwH3W0sEJjjC3z4S8qyNVpdf6jN0sF".to_string(),
+                    payload: "VgKEd90KdZWLVg0v23WEOalw2ImZWVEO".to_string(),
                     headers: EncryptedMessageHeaders {
-                        nonce: "1WOXnWc3iX5iA3wdqMmcSeGEE365QXK0".to_string(),
-                        tag: "uXQhmffPV/1D7qG8stw6vA==".to_string(),
+                        nonce: "e2j7h6sFoCsHcabJ3xC1K9zrYwcfjQWd".to_string(),
+                        tag: "/QsiffsrjxdZVivYXf9iow==".to_string(),
                     },
                     payload_type: PhantomData,
                     config: PhantomData,
@@ -480,10 +482,10 @@ mod tests {
     fn allows_rotating_keys() {
         // Created using TestConfig's second key.
         let message = EncryptedMessage {
-            payload: "LC4u257NQw==".to_string(),
+            payload: "Lmnh8Dwq5A==".to_string(),
             headers: EncryptedMessageHeaders {
-                nonce: "nv6rH50Sn2Po320KT57fg1a3Lyu/IGeG".to_string(),
-                tag: "/jK8Y7fOyA+S7/dTxRR3SQ==".to_string(),
+                nonce: "AzdBimWtiswD6OMISAi3CIhvQLvmWxR3".to_string(),
+                tag: "KYvWjjUBX5HNHL+XXkOoOA==".to_string(),
             },
             payload_type: PhantomData::<String>,
             config: PhantomData::<TestConfigDeterministic>,

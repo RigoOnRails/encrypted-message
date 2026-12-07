@@ -12,6 +12,7 @@ repository = "https://github.com/RigoOnRails/encrypted-message"
 base64 = "0.23.1"
 chacha20poly1305 = "0.11.0"
 diesel = { version = "2.4.1", optional = true, features = ["serde_json"] }
+hkdf = "0.13.0"
 hmac = "0.13.0"
 rand = "0.10.4"
 secrecy = "0.10.3"
