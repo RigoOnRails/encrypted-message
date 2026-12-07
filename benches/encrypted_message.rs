@@ -6,7 +6,7 @@ use encrypted_message::{
     config::{Config, SecretBox},
     strategy::{Deterministic, Randomized},
 };
-use rand::distr::{Alphanumeric, SampleString};
+use rand::distr::{Alphanumeric, SampleString as _};
 
 #[derive(Debug, Default)]
 pub struct ConfigDeterministic;

@@ -3,7 +3,7 @@
 use std::fmt::Debug;
 
 use hkdf::Hkdf;
-use hmac::{Hmac, KeyInit, Mac};
+use hmac::{Hmac, KeyInit as _, Mac as _};
 use sha2::Sha256;
 use zeroize::Zeroizing;
 
@@ -98,10 +98,10 @@ impl Strategy for Randomized {
 mod tests {
     use super::*;
 
-    use secrecy::ExposeSecret;
+    use secrecy::ExposeSecret as _;
 
     use crate::{
-        config::Config,
+        config::Config as _,
         testing::{TestConfigDeterministic, TestConfigRandomized},
         utilities::base64,
     };

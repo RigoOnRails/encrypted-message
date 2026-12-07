@@ -38,3 +38,6 @@ uuid = { version = "1.29.3", features = ["v4"] }
 [[bench]]
 name = "encrypted_message"
 harness = false
+
+[lints.clippy]
+unused_trait_names = "warn"

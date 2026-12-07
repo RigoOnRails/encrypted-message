@@ -1,6 +1,6 @@
 use encrypted_message::{
     EncryptedMessage,
-    config::{Config, ExposeSecret, SecretBox, SecretString},
+    config::{Config, ExposeSecret as _, SecretBox, SecretString},
     strategy::Randomized,
 };
 use pbkdf2::pbkdf2_hmac_array;

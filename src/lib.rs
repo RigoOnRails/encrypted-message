@@ -165,13 +165,13 @@ pub use crate::error::{ConfigError, DecryptionError, EncryptionError};
 
 use std::{fmt::Debug, marker::PhantomData};
 
-use chacha20poly1305::{AeadInOut, KeyInit, Tag, XChaCha20Poly1305, XNonce};
-use secrecy::ExposeSecret;
+use chacha20poly1305::{AeadInOut as _, KeyInit as _, Tag, XChaCha20Poly1305, XNonce};
+use secrecy::ExposeSecret as _;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use zeroize::Zeroizing;
 
 use crate::config::Config;
-use crate::strategy::Strategy;
+use crate::strategy::Strategy as _;
 use crate::utilities::base64;
 
 /// Used to safely handle & transport encrypted data within your application.

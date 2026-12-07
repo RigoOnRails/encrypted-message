@@ -2,7 +2,7 @@
 
 use encrypted_message::{
     EncryptedMessage,
-    config::{Config, ExposeSecret, SecretBox, SecretString},
+    config::{Config, ExposeSecret as _, SecretBox, SecretString},
     strategy::Randomized,
 };
 
