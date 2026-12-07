@@ -3,6 +3,7 @@
 use thiserror::Error;
 
 #[derive(Debug, Error)]
+#[non_exhaustive]
 pub enum ConfigError {
     #[error("The provided key length is invalid. It must be 32 bytes.")]
     InvalidKeyLength,
@@ -13,6 +14,7 @@ pub enum ConfigError {
 
 /// Returned from [`EncryptedMessage`](crate::EncryptedMessage) encryption methods when an error occurs.
 #[derive(Debug, Error)]
+#[non_exhaustive]
 pub enum EncryptionError {
     /// This error occurs when there's an issue with the provided configuration.
     #[error(transparent)]
@@ -29,6 +31,7 @@ pub enum EncryptionError {
 
 /// Returned from [`EncryptedMessage`](crate::EncryptedMessage) decryption methods when an error occurs.
 #[derive(Debug, Error)]
+#[non_exhaustive]
 pub enum DecryptionError {
     /// This error occurs when a field in [`EncryptedMessage`](crate::EncryptedMessage) could not be base64-decoded.
     #[error(transparent)]
