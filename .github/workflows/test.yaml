@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check formatting
         run: cargo fmt --all --check
@@ -23,7 +23,7 @@ jobs:
       POSTGRES_DATABASE_URL: postgres://root:root@127.0.0.1/test
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - uses: swatinem/rust-cache@v2
 
