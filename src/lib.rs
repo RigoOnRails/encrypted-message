@@ -9,7 +9,7 @@
 //!
 //! ```
 //! use encrypted_message::{
-//!     config::{Config, ExposeSecret, Secret},
+//!     config::{Config, ExposeSecret, SecretBox, SecretString},
 //!     strategy::Randomized,
 //! };
 //!
@@ -18,15 +18,14 @@
 //! impl Config for EncryptionConfig {
 //!     type Strategy = Randomized;
 //!
-//!     fn keys(&self) -> Vec<Secret<[u8; 32]>> {
-//!         Secret::new(std::env::var("ENCRYPTION_KEYS").unwrap())
+//!     fn keys(&self) -> Vec<SecretBox<[u8; 32]>> {
+//!         SecretString::from(std::env::var("ENCRYPTION_KEYS").unwrap())
 //!             .expose_secret()
 //!             .split(", ")
 //!             .map(|hex_key| {
-//!                 let mut key = [0; 32];
-//!                 hex::decode_to_slice(hex_key, &mut key).unwrap();
-//!
-//!                 key.into()
+//!                 SecretBox::init_with_mut(|key: &mut [u8; 32]| {
+//!                     hex::decode_to_slice(hex_key, key).unwrap();
+//!                 })
 //!             })
 //!             .collect()
 //!     }
@@ -53,15 +52,15 @@
 //! The first type parameter is the payload type, & the second is the configuration type.
 //!
 //! ```
-//! # use encrypted_message::{config::{Config, Secret}, strategy::Randomized};
+//! # use encrypted_message::{config::{Config, SecretBox}, strategy::Randomized};
 //! #
 //! # #[derive(Debug, Default)]
 //! # struct EncryptionConfig;
 //! # impl Config for EncryptionConfig {
 //! #     type Strategy = Randomized;
 //! #
-//! #     fn keys(&self) -> Vec<Secret<[u8; 32]>> {
-//! #         vec![(*b"uuOxfpWgRgIEo3dIrdo0hnHJHF1hntvW").into()]
+//! #     fn keys(&self) -> Vec<SecretBox<[u8; 32]>> {
+//! #         vec![Box::new(*b"uuOxfpWgRgIEo3dIrdo0hnHJHF1hntvW").into()]
 //! #     }
 //! # }
 //! #
@@ -78,7 +77,7 @@
 //! ```
 //! # use encrypted_message::{
 //! #     EncryptedMessage,
-//! #     config::{Config, Secret},
+//! #     config::{Config, SecretBox},
 //! #     strategy::Randomized,
 //! # };
 //! #
@@ -87,8 +86,8 @@
 //! # impl Config for EncryptionConfig {
 //! #     type Strategy = Randomized;
 //! #
-//! #     fn keys(&self) -> Vec<Secret<[u8; 32]>> {
-//! #         vec![(*b"uuOxfpWgRgIEo3dIrdo0hnHJHF1hntvW").into()]
+//! #     fn keys(&self) -> Vec<SecretBox<[u8; 32]>> {
+//! #         vec![Box::new(*b"uuOxfpWgRgIEo3dIrdo0hnHJHF1hntvW").into()]
 //! #     }
 //! # }
 //! #
@@ -108,7 +107,7 @@
 //! If your [`Config`] depends on external data:
 //! ```
 //! use encrypted_message::{
-//!     config::{Config, ExposeSecret, Secret},
+//!     config::{Config, ExposeSecret, SecretBox, SecretString},
 //!     strategy::Randomized,
 //!     EncryptedMessage,
 //! };
@@ -117,17 +116,17 @@
 //!
 //! #[derive(Debug)]
 //! struct UserEncryptionConfig {
-//!     user_password: Secret<String>,
-//!     salt: Secret<String>,
+//!     user_password: SecretString,
+//!     salt: SecretString,
 //! }
 //!
 //! impl Config for UserEncryptionConfig {
 //!     type Strategy = Randomized;
 //!
-//!     fn keys(&self) -> Vec<Secret<[u8; 32]>> {
+//!     fn keys(&self) -> Vec<SecretBox<[u8; 32]>> {
 //!         let raw_key = self.user_password.expose_secret().as_bytes();
 //!         let salt = self.salt.expose_secret().as_bytes();
-//!         vec![pbkdf2_hmac_array::<Sha256, 32>(raw_key, salt, 2_u32.pow(16)).into()]
+//!         vec![Box::new(pbkdf2_hmac_array::<Sha256, 32>(raw_key, salt, 2_u32.pow(16))).into()]
 //!     }
 //! }
 //!
@@ -166,7 +165,7 @@ pub use crate::error::{ConfigError, DecryptionError, EncryptionError};
 
 use std::{fmt::Debug, marker::PhantomData};
 
-use chacha20poly1305::{AeadInPlace, KeyInit, XChaCha20Poly1305};
+use chacha20poly1305::{AeadInOut, KeyInit, Tag, XChaCha20Poly1305, XNonce};
 use secrecy::ExposeSecret;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use zeroize::Zeroizing;
@@ -228,7 +227,7 @@ impl<P: Debug + DeserializeOwned + Serialize, C: Config> EncryptedMessage<P, C> 
 
         let mut buffer = payload;
         let tag = cipher
-            .encrypt_in_place_detached(&nonce.into(), b"", &mut buffer)
+            .encrypt_inout_detached(&XNonce::from(nonce), b"", buffer.as_mut_slice().into())
             .map_err(|_| EncryptionError::Encryption)?;
 
         Ok(EncryptedMessage {
@@ -277,7 +276,7 @@ impl<P: Debug + DeserializeOwned + Serialize, C: Config> EncryptedMessage<P, C> 
 
             let mut buffer = payload.clone();
             if cipher
-                .decrypt_in_place_detached(&nonce.into(), b"", &mut buffer, &tag.into())
+                .decrypt_inout_detached(&XNonce::from(nonce), b"", buffer.as_mut_slice().into(), &Tag::from(tag))
                 .is_err()
             {
                 continue;

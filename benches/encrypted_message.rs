@@ -1,18 +1,20 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use std::hint::black_box;
+
+use criterion::{criterion_group, criterion_main, Criterion};
 use encrypted_message::{
-    config::{Config, Secret},
+    config::{Config, SecretBox},
     strategy::{Deterministic, Randomized},
     EncryptedMessage,
 };
-use rand::distributions::{Alphanumeric, DistString};
+use rand::distr::{Alphanumeric, SampleString};
 
 #[derive(Debug, Default)]
 pub struct ConfigDeterministic;
 impl Config for ConfigDeterministic {
     type Strategy = Deterministic;
 
-    fn keys(&self) -> Vec<Secret<[u8; 32]>> {
-        vec![(*b"uuOxfpWgRgIEo3dIrdo0hnHJHF1hntvW").into()]
+    fn keys(&self) -> Vec<SecretBox<[u8; 32]>> {
+        vec![Box::new(*b"uuOxfpWgRgIEo3dIrdo0hnHJHF1hntvW").into()]
     }
 }
 
@@ -21,14 +23,14 @@ pub struct ConfigRandomized;
 impl Config for ConfigRandomized {
     type Strategy = Randomized;
 
-    fn keys(&self) -> Vec<Secret<[u8; 32]>> {
-        vec![(*b"uuOxfpWgRgIEo3dIrdo0hnHJHF1hntvW").into()]
+    fn keys(&self) -> Vec<SecretBox<[u8; 32]>> {
+        vec![Box::new(*b"uuOxfpWgRgIEo3dIrdo0hnHJHF1hntvW").into()]
     }
 }
 
 fn encrypted_message(c: &mut Criterion) {
     // 32-byte payload.
-    let payload = black_box(Alphanumeric.sample_string(&mut rand::thread_rng(), 32));
+    let payload = black_box(Alphanumeric.sample_string(&mut rand::rng(), 32));
 
     c.bench_function("Encrypt 32-byte payload (Deterministic)", |b| {
         b.iter(|| EncryptedMessage::<_, ConfigDeterministic>::encrypt(payload.clone()).unwrap())

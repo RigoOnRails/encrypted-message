@@ -1,5 +1,5 @@
 use encrypted_message::{
-    config::{Config, ExposeSecret, Secret},
+    config::{Config, ExposeSecret, SecretBox, SecretString},
     strategy::Randomized,
     EncryptedMessage,
 };
@@ -8,17 +8,17 @@ use sha2::Sha256;
 
 #[derive(Debug)]
 struct UserEncryptionConfig {
-    user_password: Secret<String>,
-    salt: Secret<String>,
+    user_password: SecretString,
+    salt: SecretString,
 }
 
 impl Config for UserEncryptionConfig {
     type Strategy = Randomized;
 
-    fn keys(&self) -> Vec<Secret<[u8; 32]>> {
+    fn keys(&self) -> Vec<SecretBox<[u8; 32]>> {
         let raw_key = self.user_password.expose_secret().as_bytes();
         let salt = self.salt.expose_secret().as_bytes();
-        let derived_key = pbkdf2_hmac_array::<Sha256, 32>(raw_key, salt, 2_u32.pow(16)).into();
+        let derived_key = Box::new(pbkdf2_hmac_array::<Sha256, 32>(raw_key, salt, 2_u32.pow(16))).into();
 
         vec![derived_key]
     }

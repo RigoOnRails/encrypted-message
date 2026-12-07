@@ -2,7 +2,7 @@
 
 use std::fmt::Debug;
 
-pub use secrecy::{ExposeSecret, Secret};
+pub use secrecy::{ExposeSecret, SecretBox, SecretString};
 
 use crate::error::ConfigError;
 
@@ -17,10 +17,10 @@ pub trait Config: Debug {
     /// The first key is considered the primary key, & is always used for encryption.
     /// The next keys are used in the order provided when the primary key can't decrypt
     /// an [`EncryptedMessage`](crate::EncryptedMessage). This allows for key rotation.
-    fn keys(&self) -> Vec<Secret<[u8; 32]>>;
+    fn keys(&self) -> Vec<SecretBox<[u8; 32]>>;
 
     /// Returns the primary key, which is the first key in [`Config::keys`].
-    fn primary_key(&self) -> Result<Secret<[u8; 32]>, ConfigError> {
+    fn primary_key(&self) -> Result<SecretBox<[u8; 32]>, ConfigError> {
         self.keys().into_iter().next().ok_or(ConfigError::NoKeysProvided)
     }
 }
